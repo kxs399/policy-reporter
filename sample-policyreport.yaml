@@ -1,0 +1,69 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+metadata:
+  name: sample-policy-violations
+  namespace: default
+results:
+- policy: require-pod-security-standards
+  rule: check-security-context
+  category: Pod Security Standards
+  severity: high
+  timestamp:
+    nanos: 0
+    seconds: 1700000000
+  result: fail
+  scored: true
+  source: kyverno
+  message: "Container 'nginx' is running without security context"
+  properties:
+    violatedRule: "require-security-context"
+  resources:
+  - apiVersion: v1
+    kind: Pod
+    name: insecure-pod
+    namespace: default
+    uid: "12345"
+- policy: disallow-privileged-containers
+  rule: check-privileged
+  category: Security
+  severity: critical
+  timestamp:
+    nanos: 0
+    seconds: 1700000100
+  result: fail
+  scored: true
+  source: kyverno
+  message: "Pod is running in privileged mode"
+  properties:
+    violatedRule: "no-privileged-containers"
+  resources:
+  - apiVersion: v1
+    kind: Pod
+    name: privileged-pod
+    namespace: default
+    uid: "67890"
+- policy: require-labels
+  rule: check-required-labels
+  category: Best Practices
+  severity: medium
+  timestamp:
+    nanos: 0
+    seconds: 1700000200
+  result: fail
+  scored: true
+  source: kyverno
+  message: "Missing required label 'app'"
+  properties:
+    violatedRule: "require-app-label"
+  resources:
+  - apiVersion: apps/v1
+    kind: Deployment
+    name: unlabeled-deployment
+    namespace: default
+    uid: "11111"
+summary:
+  fail: 3
+  pass: 2
+  warn: 0
+  error: 0
+  skip: 0

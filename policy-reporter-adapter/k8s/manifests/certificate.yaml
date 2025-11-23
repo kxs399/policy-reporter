@@ -1,0 +1,16 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: policy-reporter-adapter-tls
+  namespace: policy-reporter
+spec:
+  secretName: policy-reporter-adapter-tls
+  issuerRef:
+    name: vault-issuer
+    kind: ClusterIssuer
+  commonName: policy-reporter-adapter.policy-reporter.svc.cluster.local
+  dnsNames:
+  - policy-reporter-adapter
+  - policy-reporter-adapter.policy-reporter
+  - policy-reporter-adapter.policy-reporter.svc
+  - policy-reporter-adapter.policy-reporter.svc.cluster.local

@@ -1,0 +1,34 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: policy-reporter-adapter
+  namespace: policy-reporter
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: "vault-issuer"
+    cert-manager.io/common-name: policy-reporter-adapter.sb-dil.shwaks.com
+    # Allow large API responses
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    # API server needs long timeouts
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    
+spec:
+  rules:
+    - host: policy-reporter-adapter.sb-dil.shwaks.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: policy-reporter-adapter
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - policy-reporter-adapter.sb-dil.shwaks.com
+      secretName: policy-reporter-adapter-ingress-tls

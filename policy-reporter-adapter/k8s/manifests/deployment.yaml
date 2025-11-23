@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: policy-reporter-adapter
+  namespace: policy-reporter
+  labels:
+    app: policy-reporter-adapter
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: policy-reporter-adapter
+  template:
+    metadata:
+      labels:
+        app: policy-reporter-adapter
+    spec:
+      serviceAccountName: policy-reporter-adapter
+      containers:
+      - name: policy-adapter
+        image: docker.artifactory.sherwin.com/sherwin-williams-co/edps/policy-reporter-adapter-sw:1.0.5
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+          name: http
+        envFrom:
+        - configMapRef:
+            name: policy-reporter-adapter-config
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        volumeMounts: 
+        - name: tls-certs
+          mountPath: /etc/tls
+          readOnly: true
+        env:
+        - name: TLS_CERT_FILE
+          value: /etc/tls/tls.crt
+        - name: TLS_KEY_FILE
+          value: /etc/tls/tls.key
+      volumes:
+      - name: tls-certs
+        secret:
+          secretName: policy-reporter-adapter-tls          
+      nodeSelector:
+        agentpool: dilmax
+      tolerations:
+        - key: "agentpool"
+          operator: "Equal"
+          value: "dilmax"
+          effect: "NoSchedule"
+        - key: "agentpool"
+          operator: "Equal"
+          value: "dilmax"
+          effect: "NoExecute"

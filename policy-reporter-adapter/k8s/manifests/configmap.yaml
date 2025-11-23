@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: policy-reporter-adapter-config
+  namespace: policy-reporter
+data:
+  ADAPTER_PORT: "8080"
+  REPORTS_SERVER_URL: "https://kyverno-reports-server.reports-server.svc.cluster.local"
+  REPORTS_SERVER_SKIP_TLS: "true"
+  KUBERNETES_URL: "https://kubernetes.default.svc.cluster.local"
+  KUBERNETES_SKIP_TLS: "true"
+  LOG_LEVEL: "info"
